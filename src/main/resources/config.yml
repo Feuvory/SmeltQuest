@@ -1,0 +1,76 @@
+# ============================================================
+#  SmeltQuest — основной конфигурационный файл
+#  Цвета: стандартные коды &a-&f, &0-&9, а также HEX &#RRGGBB
+# ============================================================
+
+storage:
+  # sqlite — локальный файл progress.db (по умолчанию)
+  # mysql — удалённая база данных
+  type: sqlite
+
+  mysql:
+    host: localhost
+    port: 3306
+    database: smeltquest
+    user: root
+    password: ""
+    # Префикс таблиц (итоговая таблица: smeltquest_progress)
+    table-prefix: smeltquest_
+
+settings:
+  # Как часто сохранять изменённый прогресс игроков, секунды
+  auto-save-interval-seconds: 60
+  # Через сколько секунд блок, поставленный игроком, перестаёт быть
+  # «подозрительным» и снова засчитывается в квесты BREAK/PLANT
+  placed-block-timeout-seconds: 300
+  # Как часто проверять истекшие кулдауны квестов, секунды
+  cooldown-check-interval-seconds: 30
+
+messages:
+  prefix: "&#4CAF50&lSmeltQuest &8» &r"
+
+  no-permission: "&#FF5555У вас нет прав на эту команду."
+  players-only: "&#FF5555Эта команда доступна только игрокам."
+  player-not-found: "&#FF5555Игрок &#FFAA00%player% &#FF5555не найден или не в сети."
+  data-loading: "&#FFAA00Ваши данные ещё загружаются, попробуйте через секунду."
+  usage: "&#FFAA00Использование: &f%usage%"
+  reloaded: "&#55FF55Конфигурация и квесты перезагружены. Загружено квестов: &#FFFF55%count%"
+
+  help:
+    header: "&#4CAF50&l────── SmeltQuest ──────"
+
+  list:
+    header: "&#4CAF50&l────── Квесты (%count%) ──────"
+    footer: "&#4CAF50&l──────────────────────────"
+
+  quest-created: "&#55FF55Квест &#FFFF55%id% &#55FF55создан и загружен. Отредактируйте файл или используйте &f/sq editor"
+  quest-create-error: "&#FF5555Не удалось создать квест &#FFFF55%id% &#FF5555(причина: %error%)"
+  quest-removed: "&#55FF55Квест &#FFFF55%id% &#55FF55удалён."
+  quest-not-found: "&#FF5555Квест &#FFFF55%id% &#FF5555не найден."
+  quest-started: "&#55FF55Вы начали квест: %quest%"
+  quest-started-other: "&#55FF55Игроку &#FFFF55%player% &#55FF55выдан квест: %quest%"
+  quest-start-failed: "&#FF5555Не удалось выдать квест %quest% игроку %player% (выполнен или на кулдауне)."
+  quest-completed: "&#55FF55&lКвест выполнен! &r%quest%"
+
+  give-fail: "&#FF5555Не хватает ресурсов для квеста %quest%&r&#FF5555. Нужно: &#FFFF55%material% x%amount%"
+  give-not-active: "&#FF5555Квест %quest% &#FF5555сейчас не активен."
+  give-wrong-type: "&#FF5555Квест %quest% &#FF5555не является квестом на сдачу ресурсов."
+  give-no-active-bring: "&#FF5555У вас нет активного квеста на сдачу ресурсов."
+
+  # Статусы квестов (используются в плейсхолдере %smeltquest_status_<id>%)
+  status:
+    available: "&#55FF55Доступен"
+    active: "&#FFAA00В процессе"
+    completed: "&#00AAFFВыполнен"
+    cooldown: "&#FFAA00Перезарядка"
+    locked: "&#FF5555Недоступен"
+
+  active-none: "&#777777Нет активного квеста"
+
+  # Редактор
+  editor-enter-name: "&#4CAF50Введите новое название квеста в чат (цвета & и &#RRGGBB поддерживаются). Напишите &#FF5555отмена &#4CAF50для отмены."
+  editor-enter-reward: "&#4CAF50Введите награду в чат: обычная команда от консоли или &#FFFF55[item] DIAMOND 1&r, &#FFFF55[xp] 100&r, &#FFFF55[vault] 500&r, &#FFFF55[message] текст&r. Напишите &#FF5555отмена &#4CAF50для выхода."
+  editor-empty-hand: "&#FFAA00Держите предмет в основной руке, чтобы назначить его целью. Сейчас цель: &#FFFF55%material%"
+  editor-saved: "&#55FF55Квест &#FFFF55%id% &#55FF55сохранён и перезагружен."
+  editor-save-error: "&#FF5555Ошибка сохранения: %error%"
+  editor-cancelled: "&#FFAA00Редактирование отменено."
