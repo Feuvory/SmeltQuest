@@ -1,0 +1,26 @@
+name: SmeltQuest
+version: 1.0.0
+main: ru.smeltquest.SmeltQuestPlugin
+api-version: '1.21'
+authors: [SmeltQuest Team]
+description: Квестовая система (аналог «Джамшута» с ReallyWorld) без голограмм и боссбаров — вся визуализация через PlaceholderAPI, DeluxeMenus и FancyNpcs.
+website: https://github.com/SmeltQuest/SmeltQuest
+
+softdepend:
+  - PlaceholderAPI
+  - Vault
+
+commands:
+  smeltquest:
+    description: Основная команда плагина SmeltQuest
+    aliases: [sq]
+    usage: /smeltquest <subкоманда>
+    permission: smeltquest.admin
+
+permissions:
+  smeltquest.admin:
+    description: Полный доступ ко всем командам SmeltQuest
+    default: op
+  smeltquest.give:
+    description: Позволяет игроку сдавать ресурсы (/sq give true) из меню DeluxeMenus
+    default: op
