@@ -94,6 +94,10 @@ public final class ProgressManager {
             if (quest.getType() != type || !quest.getTarget().equalsIgnoreCase(target)) {
                 continue;
             }
+            // Доп. условия квеста (предмет в руке, мир, биом, условия модулей-аддонов): не выполнены — прогресса нет
+            if (!plugin.getConditionRegistry().testAll(player, quest, type, target, location)) {
+                continue;
+            }
             PlayerProgress.Entry entry = progress.getEntry(quest.getId());
 
             if (entry != null && entry.getState() == QuestState.COMPLETED) {
@@ -136,6 +140,7 @@ public final class ProgressManager {
         plugin.getMessageManager().send(player, "quest-completed",
                 "%quest%", quest.getColoredName());
         plugin.getRewardService().grantRewards(player, quest);
+        plugin.getModuleManager().fireQuestComplete(player, quest);
     }
 
     /**

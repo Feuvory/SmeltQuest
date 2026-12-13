@@ -33,7 +33,7 @@ public final class MessageManager {
      * @param placeholders пары вида (ключ, значение, ключ, значение...)
      */
     public void send(CommandSender sender, String key, String... placeholders) {
-        String raw = config.getString("messages." + key, null);
+        String raw = config.getString("messages." + key);
         if (raw == null || raw.isEmpty()) {
             return;
         }
@@ -46,7 +46,7 @@ public final class MessageManager {
 
     /** Отправить сообщение без префикса. */
     public void sendRaw(CommandSender sender, String key, String... placeholders) {
-        String raw = config.getString("messages." + key, null);
+        String raw = config.getString("messages." + key);
         if (raw == null || raw.isEmpty()) {
             return;
         }
@@ -59,7 +59,7 @@ public final class MessageManager {
 
     /** Просто получить строку сообщения (с цветами, без префикса). */
     public String get(String key) {
-        return ColorUtil.color(config.getString("messages." + key, ""));
+        return ColorUtil.color(config.getString("messages." + key));
     }
 
     /** Список строк сообщения (например, header для /sq list). */

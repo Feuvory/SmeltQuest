@@ -4,7 +4,7 @@ import org.bukkit.command.CommandSender;
 import ru.smeltquest.SmeltQuestPlugin;
 
 /**
- * /sq reload — перезагрузка конфигурации и всех квестов.
+ * /sq reload — перезагрузка конфигурации, всех квестов и аддонов.
  */
 public final class ReloadSub implements SubCommand {
 
@@ -21,7 +21,7 @@ public final class ReloadSub implements SubCommand {
 
     @Override
     public String getDescription() {
-        return "Перезагрузить конфигурацию и все квесты";
+        return "Перезагрузить конфигурацию, квесты и аддоны";
     }
 
     @Override

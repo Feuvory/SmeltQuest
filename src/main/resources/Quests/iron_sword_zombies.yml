@@ -1,0 +1,14 @@
+# Пример квеста с условием «tool»: зомби считаются, только если игрок
+# бьёт железным мечом. Документация по условиям — в example.yml, раздел 9.
+name: "&#FF5555Охотник на зомби"
+type: KILL
+material: ZOMBIE
+amount: 32
+tool: IRON_SWORD
+chain-after: ""
+cooldown: 86400
+auto-start: true
+rewards:
+  - "[message] &#55FF55Зомби повержены! Железный меч сослужил хорошую службу."
+  - "[item] COOKED_BEEF 16"
+  - "[xp] 150"

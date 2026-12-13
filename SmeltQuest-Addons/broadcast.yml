@@ -1,0 +1,17 @@
+# Модуль «Broadcast» — объявляет в общий чат, когда игрок выполнил квест.
+# По умолчанию ВЫКЛЮЧЕН. Включить: enabled: true, затем /sq addons reload.
+# Подробная документация по формату — в example.yml.
+name: Broadcast
+version: 1.0.0
+author: SmeltQuest Team
+description: Объявляет в чат о выполненных квестах
+enabled: false
+
+events:
+  quest-complete:
+    announce:
+      # Для каких квестов объявлять. ["*"] — для всех.
+      # Чтобы исключить квесты, перечислите нужные: [iron_sword_zombies, "daily_*"]
+      quests: ["*"]
+      actions:
+        - "[broadcast] &#FFAA00&l» &f%player% &7выполнил квест %quest%&7!"

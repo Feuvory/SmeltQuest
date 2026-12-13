@@ -1,0 +1,14 @@
+# Пример квеста с условием «tool»: камень считается, только если игрок
+# копает железной киркой. Документация по условиям — в example.yml, раздел 9.
+name: "&#AAAAAAЖелезный копатель"
+type: BREAK
+material: STONE
+amount: 32
+tool: IRON_PICKAXE
+chain-after: ""
+cooldown: 86400
+auto-start: true
+rewards:
+  - "[message] &#55FF55Норма по камню выполнена железной киркой!"
+  - "[item] IRON_INGOT 8"
+  - "[xp] 100"

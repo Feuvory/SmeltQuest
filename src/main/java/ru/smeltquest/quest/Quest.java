@@ -1,19 +1,28 @@
 package ru.smeltquest.quest;
 
 import org.bukkit.Material;
+import org.bukkit.configuration.ConfigurationSection;
 import org.bukkit.configuration.file.YamlConfiguration;
 import ru.smeltquest.util.ColorUtil;
 
 import java.io.File;
 import java.io.IOException;
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Locale;
+import java.util.Map;
+import java.util.regex.Pattern;
 
 /**
  * Модель квеста. Полностью описывается файлом Quests/<id>.yml.
  */
 public final class Quest {
+
+    /** Идентификатор условия: маленькие буквы, цифры, _ и -. */
+    private static final Pattern CONDITION_ID = Pattern.compile("[a-z0-9_-]{1,32}");
+    /** Идентификатор встроенного условия «предмет в основной руке». */
+    public static final String CONDITION_TOOL = "tool";
 
     private final String id;
     private String name;
@@ -28,6 +37,11 @@ public final class Quest {
     /** Автоматически активировать квест при первом подходящем действии игрока. */
     private boolean autoStart;
     private final List<String> rewards = new ArrayList<>();
+    /**
+     * Дополнительные условия засчитывания прогресса: «id условия → значение».
+     * Встроенные условия: tool (предмет в руке), world (мир). Остальные добавляют аддоны.
+     */
+    private final Map<String, String> conditions = new LinkedHashMap<>();
 
     public Quest(String id) {
         this.id = id.toLowerCase(Locale.ROOT);
@@ -113,6 +127,41 @@ public final class Quest {
         return rewards;
     }
 
+    /** Условия квеста (изменяемая карта «id условия → значение»). */
+    public Map<String, String> getConditions() {
+        return conditions;
+    }
+
+    public String getCondition(String conditionId) {
+        return conditions.get(conditionId.toLowerCase(Locale.ROOT));
+    }
+
+    /** Установить условие. Пустое значение удаляет условие. */
+    public void setCondition(String conditionId, String value) {
+        String key = conditionId.toLowerCase(Locale.ROOT);
+        if (!CONDITION_ID.matcher(key).matches()) {
+            throw new IllegalArgumentException("Недопустимый id условия: " + conditionId);
+        }
+        if (value == null || value.isBlank()) {
+            conditions.remove(key);
+        } else {
+            conditions.put(key, value.trim());
+        }
+    }
+
+    /** Требуемый предмет в основной руке (пусто = любой). Можно список через запятую и маски вида *_SWORD. */
+    public String getTool() {
+        return conditions.getOrDefault(CONDITION_TOOL, "");
+    }
+
+    public void setTool(String tool) {
+        setCondition(CONDITION_TOOL, tool == null ? "" : tool.toUpperCase(Locale.ROOT));
+    }
+
+    public boolean hasTool() {
+        return conditions.containsKey(CONDITION_TOOL);
+    }
+
     /** Цветное название квеста (для GUI и чата). */
     public String getColoredName() {
         return ColorUtil.color(name);
@@ -133,6 +182,32 @@ public final class Quest {
         this.autoStart = yaml.getBoolean("auto-start", true);
         this.rewards.clear();
         this.rewards.addAll(yaml.getStringList("rewards"));
+
+        // Условия: раздел conditions + короткая запись tool (с поддержкой списка)
+        this.conditions.clear();
+        ConfigurationSection section = yaml.getConfigurationSection("conditions");
+        if (section != null) {
+            for (String key : section.getKeys(false)) {
+                String value = readValue(section, key);
+                String normalized = key.toLowerCase(Locale.ROOT);
+                if (!value.isEmpty() && CONDITION_ID.matcher(normalized).matches()) {
+                    this.conditions.put(normalized, value);
+                }
+            }
+        }
+        String tool = readValue(yaml, "tool");
+        if (!tool.isEmpty()) {
+            this.conditions.put(CONDITION_TOOL, tool.toUpperCase(Locale.ROOT));
+        }
+    }
+
+    /** Прочитать значение как строку; YAML-список склеивается через запятую. */
+    private static String readValue(ConfigurationSection section, String key) {
+        if (section.isList(key)) {
+            return String.join(",", section.getStringList(key)).trim();
+        }
+        String value = section.getString(key);
+        return value == null ? "" : value.trim();
     }
 
     public void saveTo(File file) throws IOException {
@@ -141,10 +216,18 @@ public final class Quest {
         yaml.set("type", type.name());
         yaml.set("material", target);
         yaml.set("amount", amount);
+        if (hasTool()) {
+            yaml.set("tool", getTool());
+        }
         yaml.set("chain-after", chainAfter);
         yaml.set("cooldown", cooldownSeconds);
         yaml.set("auto-start", autoStart);
         yaml.set("rewards", new ArrayList<>(rewards));
+        for (Map.Entry<String, String> entry : conditions.entrySet()) {
+            if (!entry.getKey().equals(CONDITION_TOOL)) {
+                yaml.set("conditions." + entry.getKey(), entry.getValue());
+            }
+        }
         yaml.save(file);
     }
 }

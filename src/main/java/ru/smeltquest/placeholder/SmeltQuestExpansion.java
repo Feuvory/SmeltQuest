@@ -17,6 +17,7 @@ import ru.smeltquest.quest.Quest;
  *   <li>%smeltquest_required_<id>% — необходимое количество</li>
  *   <li>%smeltquest_percent_<id>% — процент выполнения</li>
  *   <li>%smeltquest_status_<id>% — статус квеста</li>
+ *   <li>%smeltquest_tool_<id>% — требуемый предмет в руке (или «любой»)</li>
  *   <li>%smeltquest_active_name% — название активного квеста</li>
  *   <li>%smeltquest_active_progress% — прогресс активного квеста "x/y"</li>
  * </ul>
@@ -63,7 +64,7 @@ public final class SmeltQuestExpansion extends PlaceholderExpansion {
             return activeProgress(player);
         }
 
-        for (String prefix : new String[]{"progress_", "required_", "percent_", "status_"}) {
+        for (String prefix : new String[]{"progress_", "required_", "percent_", "status_", "tool_"}) {
             if (lower.startsWith(prefix)) {
                 String id = lower.substring(prefix.length());
                 Quest quest = plugin.getQuestManager().getQuest(id);
@@ -75,6 +76,8 @@ public final class SmeltQuestExpansion extends PlaceholderExpansion {
                     case "required_" -> String.valueOf(quest.getAmount());
                     case "percent_" -> String.valueOf(percent(player, quest));
                     case "status_" -> statusText(player, quest);
+                    case "tool_" -> quest.hasTool() ? quest.getTool()
+                            : plugin.getMessageManager().get("tool-any");
                     default -> "";
                 };
             }

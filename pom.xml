@@ -6,7 +6,7 @@
 
     <groupId>ru.smeltquest</groupId>
     <artifactId>SmeltQuest</artifactId>
-    <version>1.0.0</version>
+    <version>1.1.0</version>
     <packaging>jar</packaging>
 
     <name>SmeltQuest</name>
@@ -94,6 +94,12 @@
             <resource>
                 <directory>src/main/resources</directory>
                 <filtering>true</filtering>
+            </resource>
+            <!-- Папка SmeltQuest-Addons из корня репозитория (примеры модулей) попадает в .jar как есть -->
+            <resource>
+                <directory>SmeltQuest-Addons</directory>
+                <targetPath>SmeltQuest-Addons</targetPath>
+                <filtering>false</filtering>
             </resource>
         </resources>
         <plugins>

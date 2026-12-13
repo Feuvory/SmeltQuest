@@ -47,6 +47,27 @@ public final class RewardService {
         }
     }
 
+    /**
+     * Выполнить список действий (используется модулями-аддонами). Форматы строк те же, что у наград.
+     * Подстановки: %player% — ник, %quest% — название квеста, %id% — ID квеста, %amount% — требуемое количество.
+     */
+    public void runActions(Player player, Quest quest, java.util.List<String> actions) {
+        for (String action : actions) {
+            if (action == null || action.isBlank()) {
+                continue;
+            }
+            String line = action.trim();
+            String lower = line.toLowerCase();
+            // В сообщения подставляем цветное название, в команды — без цветовых кодов
+            boolean chat = lower.startsWith("[message]") || lower.startsWith("[broadcast]");
+            String questName = chat ? quest.getColoredName() : ColorUtil.strip(quest.getName());
+            grant(player, line.replace("%player%", player.getName())
+                    .replace("%quest%", questName)
+                    .replace("%id%", quest.getId())
+                    .replace("%amount%", String.valueOf(quest.getAmount())));
+        }
+    }
+
     private void grant(Player player, String raw) {
         if (raw == null || raw.isBlank()) {
             return;

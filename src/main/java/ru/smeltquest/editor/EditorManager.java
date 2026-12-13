@@ -31,6 +31,7 @@ import java.util.concurrent.ConcurrentHashMap;
  *   <li>14 — цепочка (клик → переключение между квестами)</li>
  *   <li>15 — кулдаун, секунды (ЛКМ +60 / Shift +600, ПКМ -60 / Shift -600)</li>
  *   <li>16 — награды (клик → ввод команды в чат; Shift+клик — очистить)</li>
+ *   <li>17 — инструмент/оружие в руке (клик с предметом в руке; Shift+клик — снять ограничение)</li>
  *   <li>22 — сохранить (записывает файл и перезагружает квесты)</li>
  *   <li>23 — удалить квест (двойной клик для подтверждения)</li>
  * </ul>
@@ -44,6 +45,7 @@ public final class EditorManager {
     public static final int SLOT_CHAIN = 14;
     public static final int SLOT_COOLDOWN = 15;
     public static final int SLOT_REWARDS = 16;
+    public static final int SLOT_TOOL = 17;
     public static final int SLOT_SAVE = 22;
     public static final int SLOT_DELETE = 23;
 
@@ -82,15 +84,19 @@ public final class EditorManager {
         for (Quest quest : quests) {
             Material icon = quest.getTargetMaterial() != null
                     ? quest.getTargetMaterial() : Material.PAPER;
+            List<String> lore = new ArrayList<>();
+            lore.add("&7ID: &f" + quest.getId());
+            lore.add("&7Тип: &f" + quest.getType().getDisplayName()
+                    + " &8(" + quest.getType().name() + ")");
+            lore.add("&7Цель: &f" + quest.getTarget() + " &7x" + quest.getAmount());
+            if (quest.hasTool()) {
+                lore.add("&7Инструмент: &f" + quest.getTool());
+            }
+            lore.add("");
+            lore.add("&a▶ Клик — открыть редактор");
             inventory.setItem(slot++, new ItemBuilder(icon)
                     .name("&e" + quest.getColoredName())
-                    .lore(
-                            "&7ID: &f" + quest.getId(),
-                            "&7Тип: &f" + quest.getType().getDisplayName()
-                                    + " &8(" + quest.getType().name() + ")",
-                            "&7Цель: &f" + quest.getTarget() + " &7x" + quest.getAmount(),
-                            "",
-                            "&a▶ Клик — открыть редактор")
+                    .lore(lore)
                     .build());
         }
         if (quests.isEmpty()) {
@@ -180,6 +186,14 @@ public final class EditorManager {
                 .lore(rewardLore)
                 .build());
 
+        inventory.setItem(SLOT_TOOL, new ItemBuilder(toolIcon(quest))
+                .name("&eИнструмент / оружие")
+                .lore("&7Сейчас: &f" + (quest.hasTool() ? quest.getTool() : "любой"),
+                        "&a▶ Клик с предметом в основной руке",
+                        "&7   — засчитывать, только если он в руке",
+                        "&cShift+клик — снять ограничение")
+                .build());
+
         inventory.setItem(SLOT_SAVE, new ItemBuilder(Material.LIME_DYE)
                 .name("&a&lСохранить квест")
                 .lore("&7Запишет файл и перезагрузит квесты")
@@ -249,6 +263,21 @@ public final class EditorManager {
                     plugin.getMessageManager().send(player, "editor-enter-reward");
                 }
             }
+            case SLOT_TOOL -> {
+                if (shift) {
+                    quest.setTool("");
+                    refresh(player);
+                } else {
+                    ItemStack hand = player.getInventory().getItemInMainHand();
+                    if (hand.getType().isAir()) {
+                        plugin.getMessageManager().send(player, "editor-empty-hand-tool",
+                                "%tool%", quest.hasTool() ? quest.getTool() : "любой");
+                    } else {
+                        quest.setTool(hand.getType().name());
+                        refresh(player);
+                    }
+                }
+            }
             case SLOT_SAVE -> {
                 saveQuest(player, quest);
             }
@@ -267,6 +296,17 @@ public final class EditorManager {
                 // остальные слоты неактивны
             }
         }
+    }
+
+    /** Иконка слота инструмента: сам предмет, если он один и однозначный, иначе железный меч. */
+    private Material toolIcon(Quest quest) {
+        if (quest.hasTool() && !quest.getTool().contains(",")) {
+            Material material = Material.matchMaterial(quest.getTool());
+            if (material != null && !material.isAir()) {
+                return material;
+            }
+        }
+        return Material.IRON_SWORD;
     }
 
     /** Переключение цепочки: нет → квест1 → квест2 → ... → нет. */

@@ -66,6 +66,8 @@ messages:
     locked: "&#FF5555Недоступен"
 
   active-none: "&#777777Нет активного квеста"
+  # Значение плейсхолдера %smeltquest_tool_<id>%, если у квеста нет ограничения по предмету
+  tool-any: "&#777777любой"
 
   # Редактор
   editor-enter-name: "&#4CAF50Введите новое название квеста в чат (цвета & и &#RRGGBB поддерживаются). Напишите &#FF5555отмена &#4CAF50для отмены."
@@ -74,3 +76,13 @@ messages:
   editor-saved: "&#55FF55Квест &#FFFF55%id% &#55FF55сохранён и перезагружен."
   editor-save-error: "&#FF5555Ошибка сохранения: %error%"
   editor-cancelled: "&#FFAA00Редактирование отменено."
+  editor-empty-hand-tool: "&#FFAA00Возьмите предмет в основную руку, чтобы требовать его для квеста (или Shift+клик — снять ограничение). Сейчас: &#FFFF55%tool%"
+
+  # Модули-аддоны (папка plugins/SmeltQuest/SmeltQuest-Addons/*.yml)
+  addons:
+    header: "&#4CAF50&l────── Модули-аддоны (%count%) ──────"
+    empty: "&#777777Модулей нет. Положите .yml в &fplugins/SmeltQuest/SmeltQuest-Addons/ &#777777и выполните &f/sq addons reload"
+    entry: " &8• &#FFFF55%name% &7v%version% %status% &8| &7условий: &f%conditions% &8| &7правил: &f%rules% &8| &7%description% &8(&7%authors%&8)"
+    status-on: "&#55FF55включён"
+    status-off: "&#FF5555выключен"
+    reloaded: "&#55FF55Модули-аддоны перезагружены. Загружено: &#FFFF55%count%"

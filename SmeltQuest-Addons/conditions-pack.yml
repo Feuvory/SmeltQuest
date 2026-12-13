@@ -1,0 +1,43 @@
+# Модуль «ConditionsPack» — готовые именованные условия для квестов.
+# Подключаются к квесту одной строкой в разделе conditions, например:
+#
+#     type: KILL
+#     material: ZOMBIE
+#     amount: 16
+#     conditions:
+#       night-hunter: true
+#
+# Подробная документация по формату — в example.yml.
+name: ConditionsPack
+version: 1.0.0
+author: SmeltQuest Team
+description: Готовые условия - ночной охотник, глубокий шахтёр, ночь в пустыне, VIP
+enabled: true
+
+conditions:
+
+  # Ночью и с мечом в руке (подходит для квестов KILL)
+  night-hunter:
+    match: all
+    checks:
+      time: NIGHT
+      tool: "*_SWORD"
+
+  # Под землёй (Y не выше 0) и с киркой в руке (подходит для квестов BREAK)
+  deep-miner:
+    match: all
+    checks:
+      y: "..0"
+      tool: "*_PICKAXE"
+
+  # Ночью в пустыне
+  desert-night:
+    match: all
+    checks:
+      biome: DESERT
+      time: NIGHT
+
+  # Только для игроков с правом smeltquest.vip
+  vip-only:
+    checks:
+      permission: smeltquest.vip
